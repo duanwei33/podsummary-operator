@@ -1,0 +1,9 @@
+apiVersion: stats.example.com/v1alpha1
+kind: PodSummary
+metadata:
+  labels:
+    app.kubernetes.io/name: podsummary-operator
+    app.kubernetes.io/managed-by: kustomize
+  name: podsummary-sample
+spec:
+  # TODO(user): Add fields here
