@@ -18,79 +18,81 @@ package v1alpha1
 
 import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/runtime"
 )
 
-// EDIT THIS FILE!  THIS IS SCAFFOLDING FOR YOU TO OWN!
-// NOTE: json tags are required.  Any new fields you add must have json tags for the fields to be serialized.
-
-// PodSummarySpec defines the desired state of PodSummary
+// PodSummarySpec defines the desired behavior of the Pod summary.
 type PodSummarySpec struct {
-	// INSERT ADDITIONAL SPEC FIELDS - desired state of cluster
-	// Important: Run "make" to regenerate code after modifying this file
-	// The following markers will use OpenAPI v3 schema to validate the value
-	// More info: https://book.kubebuilder.io/reference/markers/crd-validation.html
-
-	// foo is an example field of PodSummary. Edit podsummary_types.go to remove/update
+	// TargetNamespaces restricts the summary to the listed namespaces.
+	// If empty, all namespaces in the cluster are summarized.
 	// +optional
-	Foo *string `json:"foo,omitempty"`
+	TargetNamespaces []string `json:"targetNamespaces,omitempty"`
+
+	// LabelSelector restricts the summary to Pods matching the label selector.
+	// +optional
+	LabelSelector *metav1.LabelSelector `json:"labelSelector,omitempty"`
+
+	// RefreshInterval is the reconcile requeue interval (e.g. "30s", "5m").
+	// +optional
+	// +kubebuilder:validation:Pattern="^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$"
+	RefreshInterval string `json:"refreshInterval,omitempty"`
 }
 
-// PodSummaryStatus defines the observed state of PodSummary.
+// PodSummaryStatus records the summary results.
 type PodSummaryStatus struct {
-	// INSERT ADDITIONAL STATUS FIELD - define observed state of cluster
-	// Important: Run "make" to regenerate code after modifying this file
+	// TotalPods is the total number of Pods covered by the summary.
+	// +optional
+	TotalPods int32 `json:"totalPods"`
 
-	// For Kubernetes API conventions, see:
-	// https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/api-conventions.md#typical-status-properties
+	// RunningPods is the number of Pods in the Running phase.
+	// +optional
+	RunningPods int32 `json:"runningPods"`
 
-	// conditions represent the current state of the PodSummary resource.
-	// Each condition has a unique type and reflects the status of a specific aspect of the resource.
-	//
-	// Standard condition types include:
-	// - "Available": the resource is fully functional
-	// - "Progressing": the resource is being created or updated
-	// - "Degraded": the resource failed to reach or maintain its desired state
-	//
-	// The status of each condition is one of True, False, or Unknown.
-	// +listType=map
-	// +listMapKey=type
+	// PendingPods is the number of Pods in the Pending phase.
+	// +optional
+	PendingPods int32 `json:"pendingPods"`
+
+	// FailedPods is the number of Pods in the Failed phase.
+	// +optional
+	FailedPods int32 `json:"failedPods"`
+
+	// SucceededPods is the number of Pods in the Succeeded phase.
+	// +optional
+	SucceededPods int32 `json:"succeededPods"`
+
+	// LastUpdated is the time when the summary was last computed.
+	// +optional
+	LastUpdated metav1.Time `json:"lastUpdated,omitempty"`
+
+	// Conditions is the standard list of status conditions.
 	// +optional
 	Conditions []metav1.Condition `json:"conditions,omitempty"`
 }
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +kubebuilder:printcolumn:name="Total",type="integer",JSONPath=".status.totalPods"
+// +kubebuilder:printcolumn:name="Running",type="integer",JSONPath=".status.runningPods"
+// +kubebuilder:printcolumn:name="Pending",type="integer",JSONPath=".status.pendingPods"
+// +kubebuilder:printcolumn:name="LastUpdated",type="date",JSONPath=".status.lastUpdated"
 
-// PodSummary is the Schema for the podsummaries API
+// PodSummary is the Schema for the podsummary API.
 type PodSummary struct {
-	metav1.TypeMeta `json:",inline"`
+	metav1.TypeMeta   `json:",inline"`
+	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	// metadata is a standard object metadata
-	// +optional
-	metav1.ObjectMeta `json:"metadata,omitzero"`
-
-	// spec defines the desired state of PodSummary
-	// +required
-	Spec PodSummarySpec `json:"spec"`
-
-	// status defines the observed state of PodSummary
-	// +optional
-	Status PodSummaryStatus `json:"status,omitzero"`
+	Spec   PodSummarySpec   `json:"spec,omitempty"`
+	Status PodSummaryStatus `json:"status,omitempty"`
 }
 
 // +kubebuilder:object:root=true
 
-// PodSummaryList contains a list of PodSummary
+// PodSummaryList contains a list of PodSummary.
 type PodSummaryList struct {
 	metav1.TypeMeta `json:",inline"`
-	metav1.ListMeta `json:"metadata,omitzero"`
+	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []PodSummary `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(func(s *runtime.Scheme) error {
-		s.AddKnownTypes(SchemeGroupVersion, &PodSummary{}, &PodSummaryList{})
-		return nil
-	})
+	SchemeBuilder.Register(&PodSummary{}, &PodSummaryList{})
 }
