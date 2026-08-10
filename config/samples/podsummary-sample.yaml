@@ -1,0 +1,11 @@
+  apiVersion: stats.example.com/v1alpha1
+  kind: PodSummary
+  metadata:
+    name: podsummary-sample
+  spec:
+    targetNamespaces:
+      - default
+    labelSelector:
+      matchLabels:
+        app: nginx
+    refreshInterval: 30s
